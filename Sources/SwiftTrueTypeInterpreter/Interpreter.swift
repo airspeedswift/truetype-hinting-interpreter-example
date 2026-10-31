@@ -2460,13 +2460,7 @@ private func fliprg(_ state: inout State, onCurve: Bool) throws(InterpreterError
     }
 
     if max >= min {
-      for index in min...max {
-        if onCurve {
-          zone.onCurve[index] |= Zone.Point.ONCURVE
-        } else {
-          zone.onCurve[index] &= ~Zone.Point.ONCURVE
-        }
-      }
+      zone.setOnCurve(onCurve, forPointsIn: min...max)
     }
   }
 }
@@ -2616,11 +2610,8 @@ extension Zone {
 
       // Hand the spans of one axis to the per-contour interpolation. With `@inline(always)`,
       // this collapses to four span-pair loads per iteration.
-      switch axis {
-      case .x:
-        Self.iupContour(contour, hinted: &x, scaled: ox.span, original: oox.span, flags: f.span, axis: axis)
-      case .y:
-        Self.iupContour(contour, hinted: &y, scaled: oy.span, original: ooy.span, flags: f.span, axis: axis)
+      withCoordinates(along: axis) { hinted, scaled, original, flags in
+        Self.iupContour(contour, hinted: &hinted, scaled: scaled, original: original, flags: flags, axis: axis)
       }
     }
   }

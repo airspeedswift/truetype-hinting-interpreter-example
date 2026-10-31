@@ -38,14 +38,14 @@ extension SwiftTrueTypeInterpreter {
     let isPresent: Bool
 
     // Hinted coordinates, scaled unhinted coordinates, and unscaled unhinted coordinates.
-    var x: MutableSpan<Int32>
-    var y: MutableSpan<Int32>
-    var ox: MutableSpan<Int32>
-    var oy: MutableSpan<Int32>
-    var oox: MutableSpan<Int16>
-    var ooy: MutableSpan<Int16>
-    var onCurve: MutableSpan<UInt8>
-    var f: MutableSpan<UInt8>
+    private(set) var x: MutableSpan<Int32>
+    private(set) var y: MutableSpan<Int32>
+    private(set) var ox: MutableSpan<Int32>
+    private(set) var oy: MutableSpan<Int32>
+    private(set) var oox: MutableSpan<Int16>
+    private(set) var ooy: MutableSpan<Int16>
+    private(set) var onCurve: MutableSpan<UInt8>
+    private(set) var f: MutableSpan<UInt8>
 
     // Contour start and end points.
     let sp: Span<UInt16>
@@ -139,6 +139,18 @@ extension SwiftTrueTypeInterpreter {
       }
     }
 
+    /// Sets or clears the on-curve flag of every point in `range`.
+    @inline(always) @_transparent
+    mutating func setOnCurve(_ isOnCurve: Bool, forPointsIn range: ClosedRange<Int>) {
+      for index in range {
+        if isOnCurve {
+          onCurve[index] |= Point.ONCURVE
+        } else {
+          onCurve[index] &= ~Point.ONCURVE
+        }
+      }
+    }
+
     // MARK: Validation
 
     // This function replicates checks that are narrower than Zone's normal operating parameters.
@@ -196,6 +208,24 @@ extension SwiftTrueTypeInterpreter {
     func original(at index: Int) throws(InterpreterError) -> UnscaledCoord {
       let i = try validated(index)
       return UnscaledCoord(x: oox[i], y: ooy[i])
+    }
+
+    /// Calls `body` with every point's coordinates along `axis`: the hinted coordinates, which it
+    /// may modify, and the scaled and original coordinates, along with the points' flags.
+    @inline(always) @_transparent
+    mutating func withCoordinates(
+      along axis: Axis,
+      _ body: (
+        _ hinted: inout MutableSpan<Int32>, _ scaled: Span<Int32>, _ original: Span<Int16>,
+        _ flags: Span<UInt8>
+      ) -> Void
+    ) {
+      switch axis {
+      case .x:
+        body(&x, ox.span, oox.span, f.span)
+      case .y:
+        body(&y, oy.span, ooy.span, f.span)
+      }
     }
 
     /// A handle to a single point in a `Zone`. Making one (via ``Zone/point(at:)``) checks the

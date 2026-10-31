@@ -389,7 +389,8 @@ public class SwiftTrueTypeInterpreter {
   /// Runs TrueType programs with both a twilight and a glyph zone.
   ///
   /// See ``runProgram(fpgm:prep:glyf:twilightZone:unscaledOutlineIsWrong:parBlock:)`` for the
-  /// requirements on the elements.
+  /// requirements on the elements. In addition, the glyph element's `pointCount` counts only the
+  /// outline points, and its 8 phantom points follow them, so `pointCount + 8 ≤ maxPointCount`.
   public func runProgram(
     fpgm: Span<UInt8>,
     prep: Span<UInt8>,

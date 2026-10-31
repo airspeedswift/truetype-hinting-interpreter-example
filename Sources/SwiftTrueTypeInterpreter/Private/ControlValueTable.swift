@@ -43,17 +43,6 @@ extension SwiftTrueTypeInterpreter {
       }
     }
 
-    /// Sets the control values from a span of values.
-    ///
-    /// - Parameter newValues: New control values to set
-    mutating func setValues(_ newValues: Span<F26Dot6>) {
-      precondition(newValues.count == rawValues.count)
-      rawValues.removeAll()
-      for value in newValues {
-        rawValues.append(.init(fUnits: value))
-      }
-    }
-
     var values: [ControlValue] {
       Array(copying: rawValues.span)
     }

@@ -309,7 +309,8 @@ public class SwiftTrueTypeInterpreter {
   }
 
   public func setCVTValues(_ values: [F26Dot6]) {
-    _cvt.setValues(values.span)
+    let bitPatterns = values.map(\.bitPattern)
+    _cvt.setValues(bitPatterns: bitPatterns.span)
   }
 
   public func stackView() -> [Int32] {

@@ -147,56 +147,52 @@ struct HinterContext: ~Copyable {
     ]
 
     // Populate point arrays — outline points first, then phantoms.
-    do {
-      var oox = elt.oox.mutableSpan
-      var ooy = elt.ooy.mutableSpan
-      var ox = elt.ox.mutableSpan
-      var oy = elt.oy.mutableSpan
-      var x = elt.x.mutableSpan
-      var y = elt.y.mutableSpan
-      var onCurve = elt.onCurve.mutableSpan
-      var f = elt.f.mutableSpan
-      for i in 0..<n {
-        let oxx = g.xCoords[i]
-        let oyy = g.yCoords[i]
-        let sx = scale(oxx)
-        let sy = scale(oyy)
-        oox[i] = oxx
-        ooy[i] = oyy
-        ox[i] = sx
-        oy[i] = sy
-        x[i] = sx
-        y[i] = sy
-        onCurve[i] = g.onCurveFlags[i] ? 1 : 0
-        f[i] = 0
-      }
-      for j in 0..<phantomCount {
-        let i = n + j
-        let (px, py) = outlinePhantoms[j]
-        let sx = scale(px)
-        let sy = scale(py)
-        oox[i] = px
-        ooy[i] = py
-        ox[i] = sx
-        oy[i] = sy
-        x[i] = sx
-        y[i] = sy
-        onCurve[i] = 0
-        f[i] = 0
-      }
+    var oox = elt.oox.mutableSpan
+    var ooy = elt.ooy.mutableSpan
+    var ox = elt.ox.mutableSpan
+    var oy = elt.oy.mutableSpan
+    var x = elt.x.mutableSpan
+    var y = elt.y.mutableSpan
+    var onCurve = elt.onCurve.mutableSpan
+    var f = elt.f.mutableSpan
+    for i in 0..<n {
+      let oxx = g.xCoords[i]
+      let oyy = g.yCoords[i]
+      let sx = scale(oxx)
+      let sy = scale(oyy)
+      oox[i] = oxx
+      ooy[i] = oyy
+      ox[i] = sx
+      oy[i] = sy
+      x[i] = sx
+      y[i] = sy
+      onCurve[i] = g.onCurveFlags[i] ? 1 : 0
+      f[i] = 0
+    }
+    for j in 0..<phantomCount {
+      let i = n + j
+      let (px, py) = outlinePhantoms[j]
+      let sx = scale(px)
+      let sy = scale(py)
+      oox[i] = px
+      ooy[i] = py
+      ox[i] = sx
+      oy[i] = sy
+      x[i] = sx
+      y[i] = sy
+      onCurve[i] = 0
+      f[i] = 0
     }
 
     // Contour endpoints (sp/ep): a contour `c` covers points (endPts[c-1]+1 ... endPts[c]).
-    do {
-      var sp = elt.sp.mutableSpan
-      var ep = elt.ep.mutableSpan
-      var prev: Int = -1
-      for c in 0..<g.numContours {
-        let last = Int(g.endPts[c])
-        sp[c] = UInt16(prev + 1)
-        ep[c] = UInt16(last)
-        prev = last
-      }
+    var sp = elt.sp.mutableSpan
+    var ep = elt.ep.mutableSpan
+    var prev: Int = -1
+    for c in 0..<g.numContours {
+      let last = Int(g.endPts[c])
+      sp[c] = UInt16(prev + 1)
+      ep[c] = UInt16(last)
+      prev = last
     }
 
     elt.pointCount = Int32(n)

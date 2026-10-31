@@ -386,24 +386,6 @@ public class SwiftTrueTypeInterpreter {
       unscaledOutlineIsWrong: unscaledOutlineIsWrong, parBlock: &parBlock)
   }
 
-  /// Runs TrueType programs with a glyph zone only.
-  ///
-  /// See ``runProgram(fpgm:prep:glyf:twilightZone:unscaledOutlineIsWrong:parBlock:)`` for the
-  /// requirements on the element.
-  public func runProgram(
-    fpgm: Span<UInt8>,
-    prep: Span<UInt8>,
-    glyf: Span<UInt8>,
-    glyphZone glyphElement: inout fnt_ElementType,
-    unscaledOutlineIsWrong: Bool,
-    parBlock: inout fnt_ParameterBlock
-  ) throws {
-    try run(
-      fpgm: fpgm, prep: prep, glyf: glyf,
-      twilightZone: .empty(.twilight), glyphZone: .glyphZone(wrapping: &glyphElement),
-      unscaledOutlineIsWrong: unscaledOutlineIsWrong, parBlock: &parBlock)
-  }
-
   /// Runs TrueType programs with both a twilight and a glyph zone.
   ///
   /// See ``runProgram(fpgm:prep:glyf:twilightZone:unscaledOutlineIsWrong:parBlock:)`` for the

@@ -16,6 +16,7 @@ let package = Package(
 			exclude: ["Private/Vendored/NOTICE.txt"],
 			swiftSettings: [
 				.enableExperimentalFeature("Lifetimes"),
+				.enableExperimentalFeature("BecomeStatements"),
 				.swiftLanguageMode(.v6),
 				.strictMemorySafety(),
 			]
@@ -38,6 +39,7 @@ let package = Package(
 			exclude: ["README.md"],
 			swiftSettings: [
 				.enableExperimentalFeature("Lifetimes"),
+				.enableExperimentalFeature("BecomeStatements"),
 				.swiftLanguageMode(.v6),
 				.strictMemorySafety(),
 			],

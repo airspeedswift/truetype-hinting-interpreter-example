@@ -309,6 +309,30 @@ extension SwiftTrueTypeInterpreter {
       return opcodes[position]
     }
 
+    /// Fetches the next opcode to dispatch across loop iterations and call frames.
+    ///
+    /// Fast-paths the sequential in-frame fetch so each tail-called handler stays
+    /// compact, delegating loop restarts and frame pops to `nextInstructionSlow()`.
+    @_lifetime(self: copy self)
+    @inline(always)
+    mutating func nextInstruction() -> UInt8? {
+      if let position = topFrame.next() {
+        return opcodes[position]
+      }
+      return nextInstructionSlow()
+    }
+
+    @_lifetime(self: copy self)
+    @inline(never)
+    private mutating func nextInstructionSlow() -> UInt8? {
+      repeat {
+        if let op = nextOpcode(looping: true) {
+          return op
+        }
+      } while popFrame()
+      return nil
+    }
+
     /// Returns the next sequence of opcodes from the current frame.
     ///
     /// - Parameter count: Number of opcodes to retrieve

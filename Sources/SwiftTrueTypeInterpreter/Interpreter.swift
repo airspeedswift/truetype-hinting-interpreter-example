@@ -177,13 +177,17 @@ public class SwiftTrueTypeInterpreter {
       try withZP(type: gs.zp2, op)
     }
 
+    /// Entry trampoline into the `preserveNone` `become`-threaded handler chain.
     @_lifetime(self: copy self)
-    mutating func loop(dispatch: borrowing [JumpTableFunc]) throws(InterpreterError) {
-      repeat {
-        while let opcode = executionState.nextOpcode(looping: true) {
-          try dispatch[Int(opcode)](&self, opcode)
-        }
-      } while executionState.popFrame()
+    @inline(never)
+    mutating func run(dispatch: borrowing [OpcodeHandler]) throws(InterpreterError) {
+      guard let first = executionState.nextInstruction() else {
+        return
+      }
+      let span = dispatch.span
+      if let error = span[Int(first)].invoke(&self, span, first) {
+        throw error
+      }
     }
   }
 
@@ -477,7 +481,7 @@ public class SwiftTrueTypeInterpreter {
       defer { running = false }
       running = true
       do {
-        try state.loop(dispatch: Self.dispatch)
+        try state.run(dispatch: Self.dispatch)
       } catch {
         if rollbackGlyphZoneOnError {
           state.rollbackGlyphZone()
